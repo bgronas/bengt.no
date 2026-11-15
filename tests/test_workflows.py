@@ -53,7 +53,7 @@ def test_check_workflow_is_read_only_and_secret_free() -> None:
     assert wf["permissions"] == {"contents": "read"}
     assert "pull_request" in wf["on"] and "pull_request_target" not in text
     assert "secrets." not in text and "ANTHROPIC_API_KEY" not in text
-    assert "git push" not in text and "git commit" not in text and "deploy-pages" not in text
+    assert "git push" not in text and "git commit" not in text and "deploy_site" not in text
     assert all("permissions" not in job for job in wf["jobs"].values())
     checkout = next(s for s in steps(wf["jobs"]["check"]) if "actions/checkout" in s.get("uses", ""))
     assert checkout["with"]["persist-credentials"] is False
@@ -66,9 +66,19 @@ def test_deploy_permissions_are_job_specific_and_minimal() -> None:
     assert jobs["prepare"]["permissions"] == {"contents": "read"}
     assert jobs["process"]["permissions"] == {"contents": "write"}
     assert jobs["build"]["permissions"] == {"contents": "read"}
-    assert jobs["deploy"]["permissions"] == {"pages": "write", "id-token": "write"}
+    assert jobs["deploy"]["permissions"] == {"contents": "read"}
     assert jobs["social"]["permissions"] == {"contents": "write"}
-    assert jobs["deploy"]["environment"]["name"] == "github-pages"
+    assert jobs["deploy"]["environment"] == {"name": "production", "url": "https://bengt.no/"}
+    deploy_secrets = {"DEPLOY_HOST", "DEPLOY_USER", "DEPLOY_PASSWORD", "DEPLOY_REMOTE_DIR"}
+    holders = [name for name, job in jobs.items() if any(f"secrets.{k}" in yaml.safe_dump(job) for k in deploy_secrets)]
+    assert holders == ["deploy"], "only the deploy job sees the web host credentials"
+    upload = next(s for s in steps(jobs["deploy"]) if s.get("name") == "Upload to the web host")
+    assert set(upload["env"]) == {*deploy_secrets, "DEPLOY_PORT", "CONTENT_SHA"}
+    assert "${{" not in upload["run"], "values reach the script through the environment, never through the shell text"
+    assert '--commit "$CONTENT_SHA"' in upload["run"]
+    checkout = next(s for s in steps(jobs["deploy"]) if "actions/checkout" in s.get("uses", ""))
+    assert checkout["with"]["persist-credentials"] is False
+    assert checkout["with"]["ref"] == "${{ needs.process.outputs.content_sha }}"
     for name, job in jobs.items():
         assert "timeout-minutes" in job, f"{name} has no timeout"
     text = (WORKFLOWS / "deploy.yml").read_text()
@@ -134,8 +144,11 @@ def test_social_job_runs_only_after_a_successful_deployment() -> None:
     )
     upload = next(s for s in steps(social) if s.get("name", "").startswith("Upload social drafts"))
     assert upload["with"]["path"] == "social-drafts/" and upload["with"]["retention-days"] == 30
-    pages = next(s for s in steps(wf["jobs"]["build"]) if "upload-pages-artifact" in s.get("uses", ""))
-    assert pages["with"]["path"] == "public", "social drafts are a separate artifact, never part of the site"
+    site = next(s for s in steps(wf["jobs"]["build"]) if s.get("name") == "Upload the built site")
+    assert site["with"]["path"] == "public", "social drafts are a separate artifact, never part of the site"
+    assert site["with"]["include-hidden-files"] is True, "the artifact action drops .htaccess otherwise"
+    fetched = next(s for s in steps(wf["jobs"]["deploy"]) if "download-artifact" in s.get("uses", ""))
+    assert fetched["with"] == {"name": site["with"]["name"], "path": "public"}, "deploy uploads exactly the built site"
 
 
 def test_dependabot_never_auto_merges_and_leaves_hugo_alone() -> None:

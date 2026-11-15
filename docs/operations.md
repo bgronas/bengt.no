@@ -21,7 +21,7 @@ The build report in the run summary lists pending drafts by path, invalid metada
 Symptom: warning "Enrichment did not complete" in the `process` job. If an article with `draft: false` still lacks metadata, "Final production validation" fails and nothing is deployed. The live site stays on the previous version.
 
 1. Read the reason in the step log or in `enrich.json` from the reports artifact. Neither contains article text.
-2. Missing or invalid key: set `ANTHROPIC_API_KEY` (`docs/dns-and-pages.md`, step 4).
+2. Missing or invalid key: set `ANTHROPIC_API_KEY` (`docs/hosting.md`, step 3).
 3. Transient API error or budget reached: re-run the workflow. Nothing was written for the failed article, so the request is still set.
 4. Rejected output (schema, description length, refusal, truncation): re-run, or fill the fields by hand and set `auto_enrich: false`.
 5. To publish other work first: `./publish.sh draft <index.md>` on the blocked article, ship.
@@ -72,7 +72,8 @@ After the merge the Publish run finds no generated changes and deploys the merge
 Symptom: `build` or `deploy` fails. The social job is skipped, so no drafts and no publication records are written.
 
 - `build` failure: a Hugo error (the log names the file) or site validation (`site.json` in the reports). Fix, ship again.
-- `deploy` failure: usually Pages settings or the `github-pages` environment (`docs/dns-and-pages.md`, troubleshooting). After fixing the setting, re-run the failed jobs from the Actions page, or `gh workflow run deploy.yml --ref main`.
+- `deploy` failure: the upload to the web host did not complete. The message names the cause (settings, login, certificate, folder, connection); the table in `docs/hosting.md`, "Troubleshooting", has the action for each. The state file on the server was not advanced, so the site is a mix of old and new files at worst, never a recorded success. Re-run the failed job from the Actions page, or `gh workflow run deploy.yml --ref main`: the run sends what is missing.
+- To see what a deployment would change without changing anything: `./publish.sh deploy --dry-run` (needs the `DEPLOY_` values in `.env`).
 - Generated files committed by `process` stay on `main`. That is safe: the next run finds them and has less to do.
 
 ### Failed social generation
@@ -131,6 +132,7 @@ gh workflow run deploy.yml --ref main -f mode=social-baseline
 | `budgets` | Hard caps per script run: calls, total tokens, input size per call. |
 | `enrichment`, `translation`, `social`, `cards` | On/off, per-run article caps, output token limits, glossary, word and length limits, retention, verification attempts, card geometry. |
 | `external_links` | Timeout, URL cap and per-host delay for the opt-in link check. |
+| `deploy` | Upload to the web host: on/off, `require_tls` (leave `true`), timeout, retries, name of the state file, file cap, protected paths. Host, user, password and folder are secrets, not policy. |
 | `maintenance.scheduled_build` | `false`. See "Scheduled publication". |
 
 When a cap is reached the remaining work is listed as backlog in the report and summary, no success flag is written for it, and the next run continues. Token usage is reported as the API returns it. No currency amounts are calculated: prices are not stored in this repository.

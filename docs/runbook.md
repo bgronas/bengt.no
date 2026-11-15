@@ -32,18 +32,18 @@ Synced folders: a working copy holds more than 12,000 small files (`.venv/`, the
 
 ## 2. Activate (once)
 
-Full detail, DNS table and troubleshooting: [dns-and-pages.md](dns-and-pages.md). `bgronas/bengt.no` is a placeholder and is overwritten. `bgronas/bgronas.github.io` and `bgronas/test666` are not touched. Order:
+Full detail and troubleshooting: [hosting.md](hosting.md). The site stays on the web host that serves `bengt.no` today; GitHub Actions uploads it there over FTPS. GitHub Pages is not used and DNS is not changed. `bgronas/bgronas.github.io` and `bgronas/test666` are not touched. Order:
 
-1. Repository Settings → Pages → Source: **GitHub Actions**.
-2. Repository Settings → Secrets and variables → Actions → secret `ANTHROPIC_API_KEY` (only needed for enrichment, translation and social drafts; can wait).
-3. `git push --force origin main`. Replaces the placeholder history and starts the first Publish run. Wait for it to turn green under **Actions**.
-4. Account Settings → Pages → **Add a domain** `bengt.no`, create the TXT record GitHub shows, **Verify**.
-5. Repository Settings → Pages → Custom domain `bengt.no`.
-6. DNS cutover: four A records (and optionally four AAAA) on `@`, CNAME `www` → `bgronas.github.io`; remove the old A/AAAA/CNAME records; leave MX and TXT. Until this step `bengt.no` keeps serving the current site from Misshosting.
-7. When GitHub offers it: **Enforce HTTPS**.
+1. In the Misshosting control panel, find the FTP details: the server's own host name, user, password, and the web folder of `bengt.no` as that user sees it. Preferably create an FTP account limited to that folder.
+2. Copy `.env.example` to `.env`, fill in `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PASSWORD`, `DEPLOY_REMOTE_DIR`, then run `./publish.sh deploy --check` and `./publish.sh deploy --dry-run`. Neither uploads anything.
+3. Add the same four values as repository secrets: <https://github.com/bgronas/bengt.no/settings/secrets/actions>.
+4. Back up the web folder with your FTP program, then delete the old site's files in it. Keep `.well-known/`, `cgi-bin/` and anything that is not part of the old site.
+5. `git push origin main`. The Publish run builds the site and the job "Deploy to the web host" uploads it.
+6. Check <https://bengt.no/> and an address that does not exist (the site's own 404 page should appear).
+7. Later, when needed: secret `ANTHROPIC_API_KEY` for enrichment, translation and social drafts.
 8. Optional, for browser editing: install the Pages CMS GitHub App on this repository only ([cms.md](cms.md)).
 
-Steps 1 to 3 change nothing a visitor of `bengt.no` can see. Step 6 is the only one that does.
+Steps 1 to 3 change nothing a visitor can see. Step 4 takes the old site down; do step 5 right after it.
 
 ## 3. Daily
 
@@ -77,7 +77,7 @@ Again for one article: `gh workflow run deploy.yml --ref main -f mode=social-onl
 | Run fails at "Commit generated changes" | [operations.md, "Blocked writeback"](operations.md#blocked-writeback) |
 | Build or deploy job fails | [operations.md, "Failed deployment"](operations.md#failed-deployment) |
 | "Site deployed; social drafts pending" | [operations.md, "Failed social generation"](operations.md#failed-social-generation) |
-| Domain, certificate, 404 | [dns-and-pages.md, "Troubleshooting"](dns-and-pages.md#troubleshooting) |
+| Upload fails, login, 404 page, 500 error | [hosting.md, "Troubleshooting"](hosting.md#troubleshooting) |
 | Anything local | `./publish.sh doctor` |
 
 ## 6. What has and has not been proven

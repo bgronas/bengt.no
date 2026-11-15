@@ -26,4 +26,4 @@ Artiklene handler om teknologi, bærekraft, cloud native-plattformer, orkestreri
 
 ## Slik er nettstedet bygget
 
-Nettstedet er statisk. Artiklene er Markdown-filer i et Git-repository, rendret med Hugo og temaet Blowfish og levert av GitHub Pages. Det bruker ingen analyseverktøy, ingen cookies og ikke noe tredjeparts kommentarsystem.
+Nettstedet er statisk. Artiklene er Markdown-filer i et Git-repository, rendret med Hugo og temaet Blowfish og levert som statiske filer fra et webhotell. Det bruker ingen analyseverktøy, ingen cookies og ikke noe tredjeparts kommentarsystem.

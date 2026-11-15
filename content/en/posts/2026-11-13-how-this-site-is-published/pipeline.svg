@@ -33,5 +33,5 @@
 <text x="520" y="217" font-family="Roboto, system-ui, sans-serif" font-size="13.5" fill="#c5c4be">Hugo, drafts excluded</text>
 <rect x="744" y="164" width="196" height="72" rx="10" fill="#313436" stroke="#4e5152"/>
 <text x="760" y="194" font-family="Roboto, system-ui, sans-serif" font-size="17" font-weight="600" fill="#faf8f4">8. Deploy</text>
-<text x="760" y="217" font-family="Roboto, system-ui, sans-serif" font-size="13.5" fill="#c5c4be">Pages, then social drafts</text>
+<text x="760" y="217" font-family="Roboto, system-ui, sans-serif" font-size="13.5" fill="#c5c4be">web host, then social drafts</text>
 </svg>

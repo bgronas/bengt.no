@@ -4,13 +4,13 @@
 flowchart LR
   A[Author: CLI or Pages CMS] -->|commit to main| B[process]
   B -->|generated files, skip ci| C[build]
-  C --> D[deploy to Pages]
+  C --> D[upload to the web host]
   D --> E[social drafts]
   E -->|hashes and status| F[(automation-state branch)]
   E -->|drafts| G[(workflow artifact)]
 ```
 
-GitHub stores the content, Actions processes it, GitHub Pages serves static files. Pages CMS is an optional editing front end that commits to the same repository.
+GitHub stores the content, Actions processes it and uploads the built site over FTPS, the web host serves static files. Pages CMS is an optional editing front end that commits to the same repository.
 
 ## Ownership of inputs and outputs
 
@@ -26,7 +26,8 @@ GitHub stores the content, Actions processes it, GitHub Pages serves static file
 | `reports/` | Scripts | Workflow summary, artifact | No (ignored) | No |
 | `social-drafts/` | Social generator | Artifact upload | No (ignored) | No |
 | `translation-review/` | `translate --refresh` | Author | No (ignored) | No |
-| `public/`, `resources/_gen/` | Hugo | Pages artifact, cache | No (ignored) | `public/` only |
+| `public/`, `resources/_gen/` | Hugo | Workflow artifact `site-<run id>`, deploy job, cache | No (ignored) | `public/` only |
+| `.deploy-state.json` in the web folder | Deploy job | Deploy job | No (lives on the web host) | Reachable by URL; lists paths and hashes of published files, nothing else |
 | `publication-manifest.json` (in `public/`) | `build_manifest.py` | Social job, `social` command | No | Yes: identities, permalinks, hashes of published pages only |
 | `automation-state` branch | Social job | Social job | Separate branch | No |
 
@@ -126,6 +127,7 @@ Before a draft is generated the job fetches each candidate permalink with bounde
 | Call or token budget reached | Remaining items reported as backlog; no success flag written. |
 | Enrichment failed for a ready article | Deployment stops at final validation. Site stays on the previous version. |
 | Translation failed | Target absent, request kept, other articles deploy. |
+| Upload to the web host failed | Exit 5. The state file on the server is not advanced; the social job is skipped; a re-run sends what is missing. |
 | Social generation failed | Exit 4: "site deployed; social drafts pending". Site is not rolled back. |
 
 The model receives the article body and existing metadata as untrusted data inside a delimited block. It has no tools, fetches nothing, and its output can only fill validated fields. Secrets and repository configuration are never sent. Logs contain hashes and token counts, never request bodies.
@@ -133,7 +135,8 @@ The model receives the article body and existing metadata as untrusted data insi
 ## Security boundaries
 
 - `check.yml` (pull requests): `contents: read`, no secrets, no writeback, no deployment. `pull_request_target` is not used.
-- `deploy.yml`: top-level `permissions: {}`; `contents: write` only in `process` and `social`, `pages: write` and `id-token: write` only in `deploy`.
+- `deploy.yml`: top-level `permissions: {}`; `contents: write` only in `process` and `social`, `contents: read` in `deploy`, which is the only job that receives the web host credentials.
 - `workflow_dispatch` inputs, including the Pages CMS payload, are read from environment variables by a Python validator and never interpolated into shell.
-- Raw HTML in Markdown is disabled. GitHub Pages offers no response-header configuration; no file in this repository claims to set headers.
+- Raw HTML in Markdown is disabled. Response headers are set by `static/.htaccess` (`nosniff`, referrer policy, long caching for hashed assets), inside `IfModule` blocks; whether the host applies them is checked after the first deployment (`docs/hosting.md`, step 6).
+- The deploy job deletes on the web host only what an earlier run of itself uploaded, never writes to `.well-known/` or `cgi-bin/`, and refuses an unencrypted connection unless the policy says otherwise.
 - An original image kept in a public repository is public even though it is not on the website.

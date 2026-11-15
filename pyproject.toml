@@ -21,6 +21,8 @@ dependencies = [
 dev = [
     "check-jsonschema>=0.39",
     "mypy>=2.4",
+    "pyftpdlib>=2.1",
+    "pyopenssl>=25",
     "pytest>=9.2",
     "ruff>=0.17",
     "types-jsonschema",

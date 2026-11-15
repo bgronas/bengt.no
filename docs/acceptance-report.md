@@ -2,7 +2,9 @@
 
 Date: 2026-11-14. Environment: Linux x86-64 build container, Python 3.12.3, uv 0.11.32, Git 2.43.0, Hugo 0.169.0 extended, Blowfish v3.10.0, Chromium 1243 (Playwright), Node 22.23.4 for Lighthouse 13.6.0 and axe-core 4.14.0.
 
-Everything below was run locally in that container. **Nothing was pushed to GitHub. No workflow has run on GitHub. No Pages, DNS or HTTPS setting was changed or observed. No request was sent to the Anthropic API.** There is no deployed URL and no CI run to point to.
+Sections 1 to 8 record the verification of 2026-11-14, run locally in that container, before anything was pushed. Later events are in sections 9 and 10: the author's first run on Windows, the first workflow run on GitHub, and the change of hosting from GitHub Pages to the web host on 2026-11-15. Where sections 1 to 8 mention GitHub Pages, DNS or `deploy-pages`, they describe the route that was valid then.
+
+**Still true: the build session pushed nothing, changed no GitHub, web host or DNS setting, and sent no request to the Anthropic API. The site has not been deployed.**
 
 Result classes: **PASS** (run here, passed), **PASS (simulated)** (run here against a local stand-in for GitHub or with a mocked API), **UNTESTED** (needs something this environment does not have).
 
@@ -17,7 +19,7 @@ Result classes: **PASS** (run here, passed), **PASS (simulated)** (run here agai
 | 5 | `python tests/browser/shots.py …` for 8 pages × 3 widths × 2 appearances, screenshots reviewed | PASS: horizontal overflow 0 px on all 48 |
 | 6 | Lighthouse 13.6.0 mobile on 8 pages | See section 5. One target missed by 0.1 s (LCP on list pages) |
 | 7 | Fresh clone: `git clone --recurse-submodules`, `./publish.sh setup` | PASS: 52 packages from `uv.lock`, theme at v3.10.0, doctor 0 failures |
-| 8 | Push procedure of `docs/dns-and-pages.md` (steps 1 and 5) against a local bare repository holding one README commit: `git push --force origin main`, then `new` and `ship` | PASS (simulated): the placeholder commit is replaced, remote `main` equals the local commit, the following `ship` pushes without force. The earlier route (review branch and `-s ours` merge) was also run and passed before the author chose to overwrite |
+| 8 | Push procedure as documented then (file since replaced by `docs/hosting.md`) against a local bare repository holding one README commit: `git push --force origin main`, then `new` and `ship` | PASS (simulated): the placeholder commit is replaced, remote `main` equals the local commit, the following `ship` pushes without force. The earlier route (review branch and `-s ours` merge) was also run and passed before the author chose to overwrite |
 | 9 | Fresh clone: `new` (en and no), `ready`, `ship`, `ship` again, inbox file + `ship`, `import` again, `enrich --dry-run`, `enrich` without a key, `check`, `preview` | PASS (simulated remote). Details in section 3 |
 | 10 | Fresh clone: production build exactly as `deploy.yml` runs it, `build_manifest.py`, `validate_content.py --site public --prune-originals` | PASS |
 | 11 | Fresh clone: update commands of `docs/operations.md` with the current versions | PASS as a no-op (0 files changed). No newer compatible theme or Hugo version existed to update to |
@@ -135,12 +137,12 @@ Targets: accessibility, SEO, best practices ≥ 95: met. Mobile performance ≥ 
 
 | Behaviour | Reason |
 |---|---|
-| Any run of `deploy.yml` or `check.yml` on GitHub: runner setup, caches, permissions, the Pages deployment, the `github-pages` environment, artifact upload and retention, concurrency queueing | No push from this environment. Workflow files pass GitHub's workflow JSON schema, and the writeback and state shell logic is exercised against local repositories |
+| Runs of `deploy.yml` and `check.yml` on GitHub beyond what section 10 records: the deploy and social jobs, `check.yml`, caches, the `production` environment, artifact retention, concurrency queueing | Section 10 lists the one run observed. Workflow files pass GitHub's workflow JSON schema, and the writeback and state shell logic is exercised against local repositories |
 | Whether the restricted default token permission suffices for the `permissions:` declarations | Inferred from GitHub's documentation, not run |
 | Anthropic API: enrichment, translation, social drafts, token accounting against a real response | No API key. All tests use a mocked client. The opt-in test `pytest -m api` sends one small request once a key exists |
 | Live-page verification after deployment (`x-content-commit` on `https://bengt.no/…`) | No deployed site. Logic tested with a stub HTTP client (`test_social::test_verification_is_bounded`, `…unconfirmed_deployment…`) |
 | Pages CMS hosted application: listing, intake creation, media upload, merge-mode saves, action buttons | Needs the GitHub App on the real repository |
-| DNS, domain verification, certificate, Enforce HTTPS | Not changed, not observed |
+| The web host: FTPS login, folder, upload speed, `.htaccess` handling, response headers, certificate and HTTPS redirect | Not reachable from the build session; credentials are the author's. Tested against local FTP and FTPS servers only |
 | `publish.cmd`, WSL, macOS | Not run. Git Bash on Windows: see section 9 |
 | Opening VS Code from `new` | `code` not installed; the fallback message was seen |
 | `check --external-links` against real sites | Network egress from this container is restricted. Classification, GET fallback and per-host delay are tested with a stub client (`test_validate::test_external_link_check_separates_missing_from_inconclusive_and_is_rate_limited`) |
@@ -154,7 +156,7 @@ Targets: accessibility, SEO, best practices ≥ 95: met. Mobile performance ≥ 
 |---|---|---|
 | Repository `bgronas/bgronas.github.io` | `bgronas/bengt.no` | Author decision. The previous site stays in `bgronas.github.io`, untouched |
 | `assets/img/default-social.svg` | `assets/img/default-social.png`, generated | `docs/decisions.md` |
-| `deploy-pages` v4 | v5.0.1 | Section 2 |
+| Hosting on GitHub Pages with `deploy-pages` | Upload to the author's web host over FTPS; no Pages, no `static/CNAME`, no DNS runbook | Author decision, 2026-11-15. Section 10 |
 | Direct bundle creation and bundle-relative upload in the CMS | Intake collections and importer | Not supported reliably by Pages CMS; the brief's documented fallback |
 | LCP ≤ 2.5 s everywhere | 2.6 s on list pages in the lab | Section 5 |
 | `schemas/translation.schema.json` only | plus `schemas/translation-metadata.schema.json` and `schemas/policy.schema.json` | Translation uses one schema for segments and one for metadata |
@@ -177,7 +179,39 @@ The fixes were verified on Linux by the build session.
 
 2026-11-15, reported by the author without terminal output: after a clean clone of the v3 bundle on the same Windows machine, `./publish.sh setup` (doctor) and `./publish.sh preview` were "100% OK". That closes the two rows above as far as an author report can; the cause of the first interrupted preview stays unexplained and did not recur.
 
-## 10. Repository tree
+## 10. First run on GitHub and the change of hosting (2026-11-15)
+
+### Publish #1 on GitHub
+
+The author pushed commit `b594a26` to `bgronas/bengt.no` (VERIFIED with `git ls-remote`). Read from the public run page <https://github.com/bgronas/bengt.no/actions/runs/43696009950>; logs need a sign-in and were not read.
+
+| Job | Observed |
+|---|---|
+| Validate trigger | Ran, 6 s |
+| Process content | Ran, 46 s |
+| Build site | Ran, 24 s |
+| Deploy to GitHub Pages | Failed, 7 s: "Failed to create deployment (status: 404) … Ensure GitHub Pages has been enabled" |
+| Social drafts | Did not run |
+
+INFERENCE: the first three jobs succeeded, because the deploy job starts only after them. That is the first evidence that setup, locked dependencies, tests, the writeback step and the Hugo build work on a GitHub runner. The failure was a missing repository setting, not a defect.
+
+### Hosting changed to the web host
+
+After that run the author decided to keep `bengt.no` on its present web host and have the workflow upload the site there. Changes: `scripts/deploy_site.py`, the `deploy` job, `static/.htaccess`, removal of `static/CNAME`, `./publish.sh deploy --check | --dry-run`, `.env` loading, `docs/hosting.md`.
+
+| Check | Result |
+|---|---|
+| `./publish.sh test` | PASS: 193 passed, 2 skipped; Ruff, mypy and both workflow schema validations clean |
+| `tests/test_deploy.py`, 21 tests: first deployment order (assets, HTML, homepage, manifest, state last); rerun is a no-op; only changed files sent; only own files deleted; emptied folders removed; interrupted run keeps the old state and is repaired; dry run changes nothing; empty build, protected paths, reserved names, control characters and symlinks refused; damaged or hostile state file stops the run | PASS |
+| Same file, against real servers on localhost (pyftpdlib): FTPS with a generated certificate, verified through the default trust store; byte-exact result; no temporary files left; plain-FTP server refused while the policy requires TLS; unverifiable certificate refused; wrong password and wrong folder give actionable errors; plain FTP only with the policy switch, and then stated in the run summary | PASS |
+| `tests/test_publish_sh.py`: `deploy --check` reads `.env`, reports an encrypted session, never prints the password; a local upload is refused | PASS |
+| `tests/test_workflows.py`: only the deploy job receives the `DEPLOY_` secrets; values reach the script through the environment; the site artifact includes hidden files; deploy uploads exactly the artifact built by the same run | PASS |
+| The real built site (99 files with the example drafts, 7.2 MB) deployed three times to a local FTPS server | PASS: identical byte for byte; second run uploaded 0 files; third run, with a new commit, uploaded the 30 HTML, XML and JSON files and no assets; a file of a "previous site" in the folder was left alone |
+| Production build without drafts | 45 files, under 1 MB, `.htaccess` and `404.html` present, no `CNAME` |
+
+Not tested: anything against Misshosting. ASSUMPTIONS until the first deployment: the account accepts FTP with TLS; the server reads `.htaccess` and accepts its directives; passive FTP from GitHub's runners is allowed. `docs/hosting.md` has the author check the first of these from his own machine before anything is uploaded.
+
+## 11. Repository tree
 
 Theme submodule contents omitted.
 
@@ -244,9 +278,9 @@ docs/architecture.md
 docs/cms.md
 docs/decisions.md
 docs/design-system.md
-docs/dns-and-pages.md
 docs/editorial-workflow.md
 docs/handover.md
+docs/hosting.md
 docs/operations.md
 docs/runbook.md
 i18n/en.yaml
@@ -284,6 +318,7 @@ schemas/social-draft.schema.json
 schemas/translation-metadata.schema.json
 schemas/translation.schema.json
 scripts/build_manifest.py
+scripts/deploy_site.py
 scripts/detect_features.py
 scripts/doctor.py
 scripts/enrich_post.py
@@ -308,7 +343,7 @@ scripts/post_tool.py
 scripts/sync_cms_schema.py
 scripts/translate_post.py
 scripts/validate_content.py
-static/CNAME
+static/.htaccess
 static/android-chrome-192x192.png
 static/android-chrome-512x512.png
 static/apple-touch-icon.png
@@ -323,6 +358,7 @@ tests/conftest.py
 tests/fixtures/__init__.py
 tests/fixtures/site.py
 tests/test_cms_and_pins.py
+tests/test_deploy.py
 tests/test_enrich.py
 tests/test_features_cards.py
 tests/test_frontmatter.py

@@ -44,6 +44,7 @@ Automation (the workflow runs these too)
 
 Checks and maintenance
   check [--external-links] [--fix-features]        validation, CMS drift check and a production build
+  deploy --check | --dry-run                       test the web host login, or show what a deployment would change
   doctor                                           tool versions, pins and configuration consistency
   setup                                            install locked dependencies and the theme submodule
   cms-sync                                         regenerate .pages.yml from the policy files
@@ -55,9 +56,14 @@ need() {
   command -v "$1" >/dev/null 2>&1 || die "$1 was not found on PATH. $2"
 }
 
+# A local .env (ignored by Git) supplies ANTHROPIC_API_KEY and the DEPLOY_* values.
+# uv reads it; this script never prints its contents.
+ENV_ARGS=()
+if [[ -f .env ]]; then ENV_ARGS=(--env-file .env); fi
+
 py() {
   need uv "Install uv (https://docs.astral.sh/uv/getting-started/installation/), then run ./publish.sh setup"
-  uv run --frozen --quiet python "$@"
+  uv run --frozen --quiet ${ENV_ARGS[@]+"${ENV_ARGS[@]}"} python "$@"
 }
 
 # Path of the Hugo binary installed from uv.lock. The `hugo` launcher in .venv is a
@@ -152,6 +158,30 @@ cmd_check() {
   py scripts/validate_content.py --site "$out/public" --prune-originals
   if [[ $links -eq 1 ]]; then py scripts/validate_content.py --external-links; fi
   say "check passed. The workflow additionally requires enrichment to be complete for every article with draft: false."
+}
+
+# Local use is limited to checks. The live site is only ever written by the workflow,
+# from the commit it processed.
+cmd_deploy() {
+  case "${1:-}" in
+    --check)
+      py scripts/deploy_site.py --check ;;
+    --dry-run)
+      require_theme
+      local out
+      out="$(mktemp -d "${TMPDIR:-/tmp}/bn-deploy.XXXXXX")"
+      # shellcheck disable=SC2064
+      trap "rm -rf '$out'" EXIT
+      say "Building the production site to compare it with the web host ..."
+      hugo_cmd --gc --minify --buildDrafts=false --buildFuture=false --buildExpired=false --destination "$out/public" --quiet
+      py scripts/build_manifest.py --site "$out/public" >/dev/null
+      py scripts/validate_content.py --site "$out/public" --prune-originals >/dev/null
+      py scripts/deploy_site.py --site "$out/public" --dry-run
+      say "Dry run only: nothing was uploaded or deleted. Deployment happens in the workflow after ./publish.sh ship." ;;
+    *)
+      die "usage: ./publish.sh deploy --check | --dry-run
+Uploading from this machine is not offered: the workflow deploys the commit it processed." ;;
+  esac
 }
 
 # Refuse to commit files that must never be in the repository. Prints names, never contents.
@@ -278,6 +308,7 @@ main() {
       py scripts/generate_social_drafts.py local "$1" ;;
     cards) py scripts/generate_cards.py "$@" ;;
     check) cmd_check "$@" ;;
+    deploy) cmd_deploy "$@" ;;
     preview) cmd_preview "$@" ;;
     ship) cmd_ship "$@" ;;
     doctor) py scripts/doctor.py "$@" ;;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the local setup: tools, pins, configuration consistency and common GitHub Pages mistakes.
+"""Check the local setup: tools, pins, configuration consistency and common hosting mistakes.
 
 Read-only. Prints whether a credential is present, never its value, and does
 not contact GitHub or any other account.
@@ -16,7 +16,6 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
-from urllib.parse import urlparse
 
 from lib import content
 from lib.common import PolicyError, load_policy, run_cli, sha256_file, sha256_text_file
@@ -148,12 +147,15 @@ def main(argv: list[str] | None = None) -> int:
         d.ok(f"image size limit is {policy.p.limits.max_image_edge_px} px in both Hugo parameters and the policy")
     else:
         d.fail("params.toml [bn] imageMaxEdge differs from limits.max_image_edge_px in the policy")
-    host = urlparse(policy.p.site_origin).hostname or ""
-    cname = root / "static/CNAME"
-    if cname.is_file() and cname.read_text(encoding="utf-8") == host + "\n":
-        d.ok(f"static/CNAME contains exactly {host}")
+    htaccess = root / "static/.htaccess"
+    if htaccess.is_file() and "ErrorDocument 404 /404.html" in htaccess.read_text(encoding="utf-8"):
+        d.ok("static/.htaccess carries the 404 rule for the web host")
     else:
-        d.fail(f"static/CNAME must contain exactly {host} followed by a newline")
+        d.fail("static/.htaccess must exist and contain: ErrorDocument 404 /404.html")
+    if (root / "static/CNAME").exists():
+        d.fail("static/CNAME exists: this project is served by the web host, not by GitHub Pages. Remove the file")
+    if not policy.p.deploy.require_tls:
+        d.warn("deploy.require_tls is false: the site and the password are sent unencrypted")
     code, out = _run([sys.executable, "scripts/sync_cms_schema.py", "--check"], root)
     (d.ok if code == 0 else d.fail)(
         ".pages.yml matches the policy" if code == 0 else ".pages.yml is out of date. Run ./publish.sh cms-sync"
@@ -173,10 +175,10 @@ def main(argv: list[str] | None = None) -> int:
         if not (root / ".github/workflows" / wf).is_file():
             d.fail(f".github/workflows/{wf} is missing")
 
-    # Git state and Pages pitfalls
+    # Git state
     code, branch = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"], root)
     if code != 0:
-        d.warn("not a Git repository yet (git init, then add the remote; see docs/dns-and-pages.md)")
+        d.warn("not a Git repository yet (git init, then add the remote; see docs/hosting.md)")
     else:
         (d.ok if branch == policy.p.branch else d.warn)(
             f"current branch is {branch}"
@@ -215,6 +217,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     else:
         d.ok(f"ANTHROPIC_API_KEY: {'set' if has_key else 'not set (not needed right now)'}")
+    deploy_keys = ("DEPLOY_HOST", "DEPLOY_USER", "DEPLOY_PASSWORD", "DEPLOY_REMOTE_DIR")
+    present = [k for k in deploy_keys if os.environ.get(k, "").strip()]
+    if len(present) == len(deploy_keys):
+        d.ok("web host settings: all four DEPLOY_* values are set locally (try ./publish.sh deploy --check)")
+    elif present:
+        d.warn("web host settings: " + ", ".join(k for k in deploy_keys if k not in present) + " missing locally")
+    else:
+        d.ok("web host settings: not set locally (the workflow uses the repository secrets)")
     model = os.environ.get("ANTHROPIC_MODEL", "").strip()
     d.ok(
         f"model: {model or policy.p.api.default_model}" + (" (from ANTHROPIC_MODEL)" if model else " (policy default)")

@@ -180,3 +180,35 @@ def test_new_validates_arguments_and_is_collision_safe(work: tuple[Path, Path]) 
     assert publish(repo, "new").returncode != 0
     assert publish(repo, "bogus-command").returncode == 2
     assert not list((repo / "content/en/posts").glob("2026-*"))
+
+
+def test_deploy_check_reads_the_local_env_file_and_local_uploads_are_refused(
+    work: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.test_deploy import _certificate, _serve
+
+    repo, _ = work
+    home = tmp_path / "account"
+    (home / "public_html").mkdir(parents=True)
+    cert, key = _certificate(tmp_path)
+    server, port = _serve(home, (cert, key))
+    monkeypatch.setenv("SSL_CERT_FILE", str(cert))
+    try:
+        missing = publish(repo, "deploy", "--check")
+        assert missing.returncode == 2 and "missing deployment settings" in missing.stderr
+
+        (repo / ".env").write_text(
+            f"DEPLOY_HOST=127.0.0.1\nDEPLOY_PORT={port}\nDEPLOY_USER=deploy\n"
+            "DEPLOY_PASSWORD='correct-password'\nDEPLOY_REMOTE_DIR=public_html\n"
+        )
+        checked = publish(repo, "deploy", "--check")
+        assert checked.returncode == 0, checked.stderr
+        assert "encrypted (TLS)" in checked.stdout and "no earlier deployment recorded" in checked.stdout
+        assert "correct-password" not in checked.stdout + checked.stderr
+
+        refused = publish(repo, "deploy")
+        assert refused.returncode == 1 and "Uploading from this machine is not offered" in refused.stderr
+        assert list((home / "public_html").iterdir()) == []
+        assert ".env" not in git(repo, "status", "--porcelain"), ".env is ignored by Git"
+    finally:
+        server.close_all()

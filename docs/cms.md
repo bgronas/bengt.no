@@ -1,8 +1,8 @@
 # Pages CMS: browser and mobile authoring
 
-Pages CMS is the editing front end. GitHub stores the content, GitHub Actions processes it, GitHub Pages serves the static result. There is no content database and no application server in this repository.
+Pages CMS is the editing front end. GitHub stores the content, GitHub Actions processes it and uploads the result, the web host serves the static site. There is no content database and no application server in this repository.
 
-The hosted Pages CMS at `app.pagescms.org` is an external service that acts on the repository through a GitHub App. It is not hosted by GitHub Pages, and it is not part of this repository. If it is unavailable, the Git and CLI workflow is unaffected.
+The hosted Pages CMS at `app.pagescms.org` is an external service that acts on the repository through a GitHub App. It is not hosted by GitHub or by the web host, and it is not part of this repository. If it is unavailable, the Git and CLI workflow is unaffected.
 
 ## What you can do in the browser
 
@@ -20,7 +20,7 @@ Saving in the CMS is a commit. It is not a deployment and does not mean one succ
 
 ## One-time setup
 
-1. Push this repository to GitHub first (`docs/dns-and-pages.md`).
+1. Push this repository to GitHub first (`docs/hosting.md`).
 2. Open <https://app.pagescms.org> and sign in with GitHub.
 3. Install the Pages CMS GitHub App on the account `bgronas`. On GitHub's installation screen choose **Only select repositories** and select `bengt.no` only. This screen is GitHub's standard app installation dialog; the Pages CMS documentation does not describe it, so the option names are GitHub's.
 4. Open the repository in Pages CMS. `.pages.yml` is already in the repository; no secrets are stored in it.
@@ -86,7 +86,7 @@ Not exposed, on purpose: `math` and `mermaid` (set by detection; override in the
 | CMS editor | Form and Markdown source. No page rendering | Anyone you grant access in Pages CMS |
 | Static preview artifact | `check.yml` builds the site with drafts and uploads it as the artifact `draft-preview-<run id>`, kept 5 days. Download, unzip, `python -m http.server 8000` | Anyone who can read the repository's Actions. In a public repository that is every signed-in GitHub user |
 
-GitHub Pages has no per-pull-request or authenticated preview. Draft output is never uploaded to the production site; a `noindex` tag would not be access control.
+There is no per-pull-request or authenticated preview on the web host. Draft output is never uploaded to the production site; a `noindex` tag would not be access control.
 
 ## Action buttons
 

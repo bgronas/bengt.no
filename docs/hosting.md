@@ -1,5 +1,7 @@
 # One-time activation: GitHub and the web host
 
+> **Update 2026-12-01:** bengt.no moved to Gigahost on 2026-11-30. FTPS host `web1.gigahost.no` (its certificate names only that host; `ftp.bengt.no` would fail verification), port 21, user `bengt`, `DEPLOY_REMOTE_DIR=domains/bengt.no/public_html` (relative to the FTP home `/home/bengt`). The subdomain folders `slekt/` and `health/` inside it are in `deploy.protected_paths`. The Misshosting details below are history.
+
 Author decision, 2026-11-15: `bengt.no` stays on the web host it is on today (Misshosting). GitHub Actions builds the site and uploads it there. GitHub Pages is not used. DNS is not changed.
 
 What this document is based on: the upload was tested end to end against a local FTPS server (`tests/test_deploy.py`). **Nothing was run against Misshosting.** Three things about that host are ASSUMPTIONS until the first deployment proves them: that the account accepts FTP with TLS, that the server is Apache or LiteSpeed and reads `.htaccess`, and that the folder layout matches a standard cPanel account. The steps below are ordered so that each assumption is checked from your own machine before anything is uploaded.

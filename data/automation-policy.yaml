@@ -116,6 +116,8 @@ deploy:
   protected_paths:
     - .well-known
     - cgi-bin
+    - slekt     # slekt.bengt.no document root (Gigahost subdomain); deployed by the slekt repo
+    - health    # health.bengt.no document root (Gigahost subdomain)
 
 # Recurring work is off. Enabling it requires editing the workflow as well;
 # see docs/operations.md ("Scheduled publication").

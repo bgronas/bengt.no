@@ -50,7 +50,7 @@ Found on the way: `publish.sh` documented a local `.env` file but never loaded i
 | Component | Version | Evidence |
 |---|---|---|
 | Hugo Extended | 0.169.0 | VERIFIED: installed from PyPI wheel `hugo==0.169.0`, `hugo version` reports `+extended`. |
-| Blowfish | v3.10.0 (`3e4b25c4dc74`) | VERIFIED: newest tag on 2026-11-14. Its `config.toml` supports Hugo 0.166.0 to 0.169.0. |
+| Blowfish | v3.11.0 (`ef2c49324612`) | VERIFIED: newest tag on 2026-12-01 (was v3.10.0 from 2026-11-14). Its `config.toml` supports Hugo 0.167.0 to 0.170.1. |
 | Hugo 0.170.0 | Not used | VERIFIED that the tag exists; outside the range the pinned theme declares. |
 | Python | 3.12 | VERIFIED: `.python-version`, tests run on 3.12.3. |
 | uv | 0.11.32 | VERIFIED locally; same version pinned in `.github/actions/setup`. |

@@ -95,4 +95,4 @@ API commands need `ANTHROPIC_API_KEY`, and the two `deploy` checks need the four
 
 ## Versions
 
-Hugo Extended 0.169.0, Blowfish v3.10.0, Python 3.12, uv 0.11.32. Exact pins and the update procedure: [docs/operations.md](docs/operations.md#updating-pinned-versions).
+Hugo Extended 0.169.0, Blowfish v3.11.0, Python 3.12, uv 0.11.32. Exact pins and the update procedure: [docs/operations.md](docs/operations.md#updating-pinned-versions).

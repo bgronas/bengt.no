@@ -28,7 +28,7 @@ A Hugo Extended + Blowfish site with a Git-native editorial pipeline, for the re
 | Tests | 193 passing, 2 opt-in skipped (`api`, `browser`); browser smoke test with axe; Lighthouse figures recorded |
 | Docs | `README.md`, ten files in `docs/` including this one, `BUILD_STATUS.md` |
 
-Versions, all pinned (VERIFIED): Hugo Extended 0.169.0 (PyPI wheel `hugo==0.169.0`), Blowfish v3.10.0 at `3e4b25c4dc74` (declares Hugo 0.166.0 to 0.169.0), Python 3.12, uv 0.11.32 in CI, anthropic SDK 2.8.0, default model `claude-sonnet-5-5`. Action commits and the full table: `docs/acceptance-report.md`, section 2.
+Versions, all pinned (VERIFIED): Hugo Extended 0.169.0 (PyPI wheel `hugo==0.169.0`), Blowfish v3.11.0 at `ef2c49324612` (declares Hugo 0.167.0 to 0.170.1), Python 3.12, uv 0.11.32 in CI, anthropic SDK 2.8.0, default model `claude-sonnet-5-5`. Action commits and the full table: `docs/acceptance-report.md`, section 2.
 
 ## 3. Author decisions
 

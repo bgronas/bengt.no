@@ -1,7 +1,7 @@
 {
   "theme": "blowfish",
-  "theme_version": "v3.10.0",
-  "theme_commit": "3e4b25c4dc74d4da0e83ce5b6b3ac3850de40072",
+  "theme_version": "v3.11.0",
+  "theme_commit": "ef2c49324612d357d8164047d5680e5ed46e79dd",
   "overrides": [
     {
       "local": "layouts/_default/index.json",
@@ -18,7 +18,7 @@
     {
       "local": "layouts/partials/head.html",
       "upstream": "themes/blowfish/layouts/partials/head.html",
-      "upstream_sha256": "0cb2e019d90b2f3c28ea481168df112c7a1f41b595bc0eb742cd19ce5bfd3846",
+      "upstream_sha256": "26d774f2db344f9a720e0cee1bff6d26ee6208d2dcb1498f1195647c991d5cd8",
       "reason": "Processed social images and keywords meta."
     }
   ]

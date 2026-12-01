@@ -2,7 +2,7 @@
 
 One direction: a quiet engineering publication. Graphite surfaces, warm off-white text, one teal accent, Roboto for reading, Roboto Mono for code and for the small `bengt.no` signature. No photographs, logos, gradients or decorative animation.
 
-Everything is built on Blowfish v3.10.0 through its extension points. The theme submodule is unmodified.
+Everything is built on Blowfish v3.11.0 through its extension points. The theme submodule is unmodified.
 
 ## Where things live
 

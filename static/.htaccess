@@ -1,0 +1,16 @@
+# Read by the web host (Apache or LiteSpeed). Part of the built site: change it
+# in the repository (static/.htaccess), not on the server.
+
+# The site's own "not found" page.
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Stylesheets, scripts and fonts carry a content hash in their file name,
+  # so a changed file always has a new address and old ones can be cached for long.
+  <FilesMatch "\.[0-9a-f]{32,}\.(css|js|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

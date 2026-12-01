@@ -114,6 +114,58 @@
         "title": "CardSettings",
         "type": "object"
       },
+      "DeploySettings": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "max_files": {
+            "minimum": 1,
+            "title": "Max Files",
+            "type": "integer"
+          },
+          "max_retries": {
+            "maximum": 10,
+            "minimum": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "protected_paths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Protected Paths",
+            "type": "array"
+          },
+          "require_tls": {
+            "title": "Require Tls",
+            "type": "boolean"
+          },
+          "state_file": {
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "State File",
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "exclusiveMinimum": 0,
+            "title": "Timeout Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "require_tls",
+          "timeout_seconds",
+          "max_retries",
+          "state_file",
+          "max_files",
+          "protected_paths"
+        ],
+        "title": "DeploySettings",
+        "type": "object"
+      },
       "EnrichmentSettings": {
         "additionalProperties": false,
         "properties": {
@@ -442,6 +494,9 @@
         "title": "Default Language",
         "type": "string"
       },
+      "deploy": {
+        "$ref": "#/$defs/DeploySettings"
+      },
       "enrichment": {
         "$ref": "#/$defs/EnrichmentSettings"
       },
@@ -535,6 +590,7 @@
       "social",
       "cards",
       "external_links",
+      "deploy",
       "maintenance"
     ],
     "title": "Policy",

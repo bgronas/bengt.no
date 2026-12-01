@@ -122,6 +122,16 @@ class Maintenance(_Strict):
     scheduled_build: bool
 
 
+class DeploySettings(_Strict):
+    enabled: bool
+    require_tls: bool
+    timeout_seconds: float = Field(gt=0)
+    max_retries: int = Field(ge=0, le=10)
+    state_file: str = Field(pattern=r"^[A-Za-z0-9._-]+$")
+    max_files: int = Field(ge=1)
+    protected_paths: tuple[str, ...]
+
+
 class TagPolicy(_Strict):
     canonical: tuple[str, ...]
     aliases: dict[str, str] = Field(default_factory=dict)
@@ -174,6 +184,7 @@ class Policy(_Strict):
     social: SocialSettings
     cards: CardSettings
     external_links: ExternalLinkSettings
+    deploy: DeploySettings
     maintenance: Maintenance
 
     @model_validator(mode="after")

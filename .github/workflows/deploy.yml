@@ -1,6 +1,6 @@
 name: Publish
 
-# Process content, commit generated files, build and deploy that exact commit,
+# Process content, commit generated files, build that exact commit and upload it to the web host,
 # then write social drafts for articles confirmed live. One run does all of it;
 # the bot commit does not start a second run (see docs/architecture.md).
 on:
@@ -213,10 +213,16 @@ jobs:
           uv run --frozen python scripts/validate_content.py --site public --prune-originals
           cp public/publication-manifest.json "$RUNNER_TEMP/publication-manifest.json"
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      # A plain workflow artifact, kept a few days. Hidden files are included
+      # because the site ships a .htaccess.
+      - name: Upload the built site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: site-${{ github.run_id }}
           path: public
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Upload publication manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -227,20 +233,53 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    name: Deploy to GitHub Pages
+    name: Deploy to the web host
     needs: [process, build]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
-      pages: write # deploy the Pages artifact
-      id-token: write # prove the deployment's origin to Pages
+      contents: read # the deploy script and the policy; nothing is written to the repository
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: production
+      url: https://bengt.no/
     steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Check out the processed content commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.process.outputs.content_sha }}
+          persist-credentials: false
+
+      - name: Set up tools
+        uses: ./.github/actions/setup
+
+      - name: Download the site built by this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.run_id }}
+          path: public
+
+      # Encrypted FTP (explicit TLS). Sends only changed files, HTML last, and
+      # deletes only files an earlier run of this step uploaded. docs/hosting.md.
+      - name: Upload to the web host
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+          DEPLOY_REMOTE_DIR: ${{ secrets.DEPLOY_REMOTE_DIR }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          CONTENT_SHA: ${{ needs.process.outputs.content_sha }}
+        run: |
+          set -euo pipefail
+          uv run --frozen python scripts/deploy_site.py --site public --commit "$CONTENT_SHA" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the deployment report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-report-${{ github.run_id }}
+          path: reports/deploy.json
+          retention-days: 14
+          if-no-files-found: ignore
 
   social:
     name: Social drafts

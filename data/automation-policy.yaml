@@ -103,6 +103,20 @@ external_links:
   max_urls: 150
   per_host_delay_seconds: 1.0
 
+# Upload of the built site to the web host (scripts/deploy_site.py). Host, user,
+# password and folder are GitHub secrets, never values in this file. docs/hosting.md.
+deploy:
+  enabled: true
+  require_tls: true            # false sends the password and the site unencrypted. Leave true.
+  timeout_seconds: 60
+  max_retries: 3
+  state_file: .deploy-state.json
+  max_files: 20000
+  # First path segments this tool never uploads to and never deletes from.
+  protected_paths:
+    - .well-known
+    - cgi-bin
+
 # Recurring work is off. Enabling it requires editing the workflow as well;
 # see docs/operations.md ("Scheduled publication").
 maintenance:

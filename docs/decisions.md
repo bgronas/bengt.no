@@ -11,7 +11,7 @@ Engineering notes. Each entry states the decision, the evidence class and the re
 | DNS today | `bengt.no` points to another host (Misshosting, see the 2026-11-14 decisions). The runbook replaces A/AAAA/CNAME and leaves MX/TXT alone. |
 | Windows | Git Bash, plus `publish.cmd` as a forwarder. |
 
-Consequence of the repository choice (INFERENCE): the site is a *project* Pages site of the account `bgronas`, served on the custom domain `bengt.no`. The `www` CNAME still targets `bgronas.github.io`, the account's Pages host. Section 12 of the brief names `bgronas/bgronas.github.io`; every instruction was adapted to `bgronas/bengt.no`.
+Superseded on 2026-11-15 (the site is served by the web host, not by GitHub Pages). Original consequence of the repository choice (INFERENCE): the site is a *project* Pages site of the account `bgronas`, served on the custom domain `bengt.no`. The `www` CNAME still targets `bgronas.github.io`, the account's Pages host. Section 12 of the brief names `bgronas/bgronas.github.io`; every instruction was adapted to `bgronas/bengt.no`.
 
 ## Author decisions (2026-11-14)
 
@@ -20,21 +20,44 @@ Consequence of the repository choice (INFERENCE): the site is a *project* Pages 
 | `bgronas/bengt.no` | Placeholder. May be overwritten or deleted; the first push is a one-time `git push --force origin main`. The earlier non-destructive route (review branch, `-s ours` merge) is no longer documented. |
 | `bgronas/bgronas.github.io` | Untouched, on GitHub and on disk. |
 | `bengt.no` today | Served from Misshosting; its Hugo source is the `test666` folder and repository. Untouched. The DNS change is the cutover and the only step visitors notice. |
-| Activation order | Deploy to GitHub Pages first, change DNS last, so the domain never points at an empty site. |
+| Activation order | Superseded on 2026-11-15. Was: deploy to GitHub Pages first, change DNS last. |
+
+## Author decisions (2026-11-15)
+
+| Topic | Decision |
+|---|---|
+| Hosting | `bengt.no` stays on the web host (Misshosting). GitHub Actions uploads the built site there. GitHub Pages is not used; DNS is not changed. This replaces the Pages route and the DNS cutover of the earlier decisions. |
+| Access | Unknown whether the account offers SSH. Built for FTP over TLS. |
+| Old site | The author backs up and empties the web folder by hand before the first deployment. Automation never deletes files it did not upload. |
+
+## Hosting and deployment
+
+`scripts/deploy_site.py`, standard library only (`ftplib.FTP_TLS`). Reasons for the design:
+
+- **State file instead of mirroring.** A mirror with delete would remove everything in the folder that is not in the build: other sites, `.well-known/`, folders of subdomains. The tool records what it uploaded in `.deploy-state.json` on the server and deletes only from that list.
+- **Hashes, not timestamps or sizes.** FTP listings differ between servers; the state file makes the comparison exact.
+- **Temporary name and rename, assets before HTML, state last.** No half-written file is served, no page refers to a missing asset, and an interrupted run is repaired by the next one.
+- **TLS required and verified.** `deploy.require_tls: true`; no switch disables certificate verification. Data connections reuse the control connection's TLS session, which several FTP servers demand.
+- **Local use is limited to `--check` and `--dry-run`.** The live site is written only by the workflow, from the commit it processed.
+- **`static/.htaccess`** carries the 404 rule and three header rules inside `IfModule`. `static/CNAME` is removed; `doctor` fails if it returns.
+
+VERIFIED: 21 tests, including real FTP and FTPS servers on localhost (pyftpdlib) with a generated certificate; the real built site was deployed three times and compared byte for byte. ASSUMPTION until the first run: Misshosting accepts FTP over TLS and reads `.htaccess`.
+
+Found on the way: `publish.sh` documented a local `.env` file but never loaded it. It now passes the file to uv (`--env-file`), with a test.
 
 ## Versions
 
 | Component | Version | Evidence |
 |---|---|---|
 | Hugo Extended | 0.169.0 | VERIFIED: installed from PyPI wheel `hugo==0.169.0`, `hugo version` reports `+extended`. |
-| Blowfish | v3.10.0 (`3e4b25c4dc74`) | VERIFIED: newest tag on 2026-11-14. Its `config.toml` supports Hugo 0.166.0 to 0.169.0. |
+| Blowfish | v3.11.0 (`ef2c49324612`) | VERIFIED: newest tag on 2026-12-01 (was v3.10.0 from 2026-11-14). Its `config.toml` supports Hugo 0.167.0 to 0.170.1. |
 | Hugo 0.170.0 | Not used | VERIFIED that the tag exists; outside the range the pinned theme declares. |
 | Python | 3.12 | VERIFIED: `.python-version`, tests run on 3.12.3. |
 | uv | 0.11.32 | VERIFIED locally; same version pinned in `.github/actions/setup`. |
 | anthropic SDK | 2.8.0 | VERIFIED from `uv.lock`; mocked in tests, no live call made. |
 | Actions | checkout v7.0.1, cache v6.1.0, upload-artifact v7.0.2, download-artifact v8.0.2, upload-pages-artifact v5.0.0, deploy-pages v5.0.1, setup-uv v10.3.3 | VERIFIED: each pinned SHA equals its tag (`git ls-remote`, 2026-11-14). |
 
-`actions/deploy-pages`: the brief asks for the v4 interface. v5.0.1 is the current release, is what Hugo's official GitHub Pages guide uses, and takes the same inputs and `page_url` output used here. Pinned to v5.0.1.
+No longer used since 2026-11-15 (`upload-pages-artifact` and `deploy-pages` were removed with the Pages route). Historical note: `actions/deploy-pages`: the brief asks for the v4 interface. v5.0.1 is the current release, is what Hugo's official GitHub Pages guide uses, and takes the same inputs and `page_url` output used here. Pinned to v5.0.1.
 
 ## Hugo as a Python dependency
 
@@ -98,7 +121,7 @@ VERIFIED with Lighthouse 13.6.0 (mobile, simulated slow 4G): 2.6 s on the homepa
 ## Re-verified on 2026-11-14
 
 - Model identifier `claude-sonnet-5-5`: listed as a Claude API ID on the official models overview. Structured output through `output_config.format` with `type: "json_schema"`, no beta header.
-- GitHub Pages apex A and AAAA addresses and the `www` CNAME rule: read again from GitHub Docs; values in `docs/dns-and-pages.md`.
+- GitHub Pages apex A and AAAA addresses and the `www` CNAME rule: read again from GitHub Docs; they were in the activation document of the Pages route, which `docs/hosting.md` replaced on 2026-11-15.
 - `bgronas/bengt.no`: `main` at `979d479`, one file (`README.md`).
 
 ## Line endings and hashes (2026-11-14, after the first run on Windows)

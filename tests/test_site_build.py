@@ -41,7 +41,8 @@ def test_norwegian_at_root_english_under_en_and_no_duplicate_no_tree(built_site:
         "the date prefix of the folder is not part of the URL"
     )
     assert "lang=nb" in read(built_site, "index.html")[:300] and "lang=en-GB" in read(built_site, "en/index.html")[:300]
-    assert (public / "CNAME").read_text() == "bengt.no\n"
+    assert "ErrorDocument 404 /404.html" in (public / ".htaccess").read_text()
+    assert not (public / "CNAME").exists(), "no GitHub Pages leftovers: the web host serves this site"
 
 
 def test_translations_are_linked_and_single_language_posts_are_not(built_site: dict[str, Any]) -> None:

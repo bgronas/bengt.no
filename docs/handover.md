@@ -21,14 +21,14 @@ A Hugo Extended + Blowfish site with a Git-native editorial pipeline, for the re
 |---|---|
 | Site | Norwegian Bokmål at `/`, British English at `/en/`; custom homepage, design layer, render hooks, 404; three tracked theme overrides; theme submodule unmodified |
 | CLI | `publish.sh` (Bash; `publish.cmd` forwards from cmd.exe/PowerShell): `setup`, `new`, `ready`, `draft`, `import`, `enrich`, `translate`, `social`, `cards`, `check`, `preview`, `ship`, `doctor`, `cms-sync`, `test` |
-| Automation | 13 Python scripts and 11 library modules under `scripts/`: importer, enrichment, translation, feature detection, title cards, image audit, validation, publication manifest, social drafts, CMS schema generator, policy schema, doctor |
-| CI/CD | `deploy.yml` (process → build → deploy → social, one run), `check.yml` (read-only, pull requests), composite setup action, Dependabot |
+| Automation | 14 Python scripts and 11 library modules under `scripts/`: importer, enrichment, translation, feature detection, title cards, image audit, validation, publication manifest, deployment to the web host, social drafts, CMS schema generator, policy schema, doctor |
+| CI/CD | `deploy.yml` (process → build → upload to the web host → social, one run), `check.yml` (read-only, pull requests), composite setup action, Dependabot |
 | CMS | Generated `.pages.yml` for Pages CMS: intake collections, article collections in tree view, two action buttons |
 | Policy | `data/automation-policy.yaml`, `data/taxonomy-policy.yaml`, JSON schemas, three system prompts |
-| Tests | 171 passing, 2 opt-in skipped (`api`, `browser`); browser smoke test with axe; Lighthouse figures recorded |
+| Tests | 193 passing, 2 opt-in skipped (`api`, `browser`); browser smoke test with axe; Lighthouse figures recorded |
 | Docs | `README.md`, ten files in `docs/` including this one, `BUILD_STATUS.md` |
 
-Versions, all pinned (VERIFIED): Hugo Extended 0.169.0 (PyPI wheel `hugo==0.169.0`), Blowfish v3.10.0 at `3e4b25c4dc74` (declares Hugo 0.166.0 to 0.169.0), Python 3.12, uv 0.11.32 in CI, anthropic SDK 2.8.0, default model `claude-sonnet-5-5`. Action commits and the full table: `docs/acceptance-report.md`, section 2.
+Versions, all pinned (VERIFIED): Hugo Extended 0.169.0 (PyPI wheel `hugo==0.169.0`), Blowfish v3.11.0 at `ef2c49324612` (declares Hugo 0.167.0 to 0.170.1), Python 3.12, uv 0.11.32 in CI, anthropic SDK 2.8.0, default model `claude-sonnet-5-5`. Action commits and the full table: `docs/acceptance-report.md`, section 2.
 
 ## 3. Author decisions
 
@@ -36,14 +36,15 @@ These are not derivable from the master prompt. A rebuild must take them as give
 
 | Topic | Decision | Date |
 |---|---|---|
-| Target repository | `bgronas/bengt.no`, a project Pages site with custom domain `bengt.no`. Not `bgronas/bgronas.github.io`, which the master prompt names | 2026-11-13 |
+| Target repository | `bgronas/bengt.no`. Not `bgronas/bgronas.github.io`, which the master prompt names | 2026-11-13 |
+| Hosting | The web host that serves `bengt.no` today (Misshosting), not GitHub Pages, which the master prompt names. GitHub Actions uploads the built site over FTPS. No DNS change | 2026-11-15 |
+| Old site on the web host | Backed up and removed by the author by hand. Automation never deletes files it did not upload | 2026-11-15 |
 | `bgronas/bgronas.github.io` | Untouched, on GitHub and on disk | 2026-11-13, repeated 2026-11-14 |
 | `bgronas/test666` | The Hugo source of the site `bengt.no` serves from Misshosting today. Untouched | 2026-11-14 |
 | `bgronas/bengt.no` on GitHub | Placeholder with one README commit. May be overwritten: first push is a one-time `git push --force origin main` | 2026-11-14 |
 | Biography | Minimal: name, one neutral topic line, GitHub and LinkedIn links. Nothing invented | 2026-11-13 |
 | Windows | Git Bash, plus `publish.cmd` as a thin forwarder | 2026-11-13 |
 | Delivery | Git bundle and Markdown runbook. No push from the build session | 2026-11-14 |
-| Cutover | Deploy to GitHub Pages first, change DNS last | 2026-11-14 |
 | Working copy | `~/Dropbox/HUGO/Sites/bengt.no` on the author's machine. Recommendation given: keep `.venv` outside the synced folder with `UV_PROJECT_ENVIRONMENT` | 2026-11-14 |
 
 ## 4. Order of work
@@ -81,7 +82,7 @@ Order inside milestone 4 that worked: policy and schemas first, then front matte
 | Durable social state | Branch `automation-state` with `publications.json` and `social.json`; hashes and status only | Survives artifact expiry; never merged into `main` |
 | Deployment verification | `<meta name="x-content-commit">` on each page must equal the deployed content commit | HTTP 200 from an older deployment is not proof |
 | Pages CMS | Intake collections under `inbox/`, media in `inbox/media`, importer creates bundles; existing bundles edit-only in tree view; `settings.content.merge: true` | Per-entry media upload is not possible; bundle creation from a template is not reliable |
-| `deploy-pages` | v5.0.1 instead of v4 | Current release, same inputs and `page_url` output |
+| Deployment | `scripts/deploy_site.py` over FTPS: state file on the server, hash comparison, temporary name and rename, assets before HTML, deletes only its own files | A mirror with delete would remove other content in the web folder; details in `docs/decisions.md`, "Hosting and deployment" |
 | Default social image | Generated PNG (`generate_cards.py --brand`), no SVG | Crawlers need a raster image; one source instead of two |
 | Reading measure | `--bn-measure: 58ch` | Measured 73 to 77 characters per line; see item 9 below |
 
@@ -108,8 +109,10 @@ Each of these was hit once. A rebuild that knows them saves most of the debuggin
 15. **Ctrl+C in `preview` printed a Python traceback on Windows.** The Hugo wheel's launcher runs Hugo as a child process. Fix: `publish.sh` starts the binary inside the wheel directly.
 16. **A Git bundle made with `git bundle create f main` cannot be cloned** ("remote HEAD refers to nonexistent ref"). Fix: `git bundle create f HEAD main`.
 17. **`/no/sitemap.xml` exists** and is correct: Hugo's sitemap index references one sitemap per language. No HTML page is under `/no/`.
-18. **The project address looks broken before the custom domain is set** (INFERENCE): the site is built for the root of `bengt.no`, so its root-relative URLs miss at `bgronas.github.io/bengt.no/`. Judge by the local preview and the green run.
+18. **The first Publish run on GitHub failed at the Pages deployment** (HTTP 404, "Ensure GitHub Pages has been enabled"). Validate, process and build had run. The author then chose the web host instead of Pages, so the Pages jobs were removed.
 19. **The opt-in external link check had no test.** Added with a stub HTTP client.
+20. **`.env` was documented but never loaded.** `publish.sh` now passes it to uv with `--env-file`.
+21. **The artifact action drops hidden files by default**, which would lose `.htaccess`. The site artifact sets `include-hidden-files: true`; a test asserts it.
 
 ## 7. Verification: exact commands and expected results
 
@@ -118,7 +121,7 @@ Run in the repository root. All offline except the theme fetch in `setup`.
 | Command | Expected |
 |---|---|
 | `./publish.sh setup` | Ends with `doctor: 0 failure(s)`; warnings only for a missing `code` command or `origin` |
-| `./publish.sh test` | Ruff clean, mypy "no issues found", two schema validations ok, `171 passed, 2 skipped` |
+| `./publish.sh test` | Ruff clean, mypy "no issues found", two schema validations ok, `193 passed, 2 skipped` |
 | `./publish.sh check` | "check passed" |
 | `./publish.sh preview` | "Web Server is available at http://localhost:1313/"; both example drafts visible |
 | Browser smoke (optional; commands in `docs/operations.md`, "Routine checks") | `201 passed, 0 failed`, including 40 axe runs with 0 violations |
@@ -137,17 +140,17 @@ They shaped the delivery, not the code. Another environment may differ.
 
 ## 9. State and what is open
 
-Repository state at handover: branch `main`, working tree clean, test suite green. Nothing has been pushed; `bgronas/bengt.no` on GitHub still holds its single README commit (VERIFIED with `git ls-remote`, 2026-11-15).
+Repository state at handover: branch `main`, working tree clean, test suite green. The author pushed commit `b594a26` to `bgronas/bengt.no` on 2026-11-15 (VERIFIED with `git ls-remote`); the deploy-to-web-host change comes after that commit.
 
 Next steps, in order (`docs/runbook.md`, section 2):
 
-1. Pages source "GitHub Actions", then `git push --force origin main`.
-2. Watch the first Publish run. **This is the first time any workflow runs on GitHub**, so it is the most likely place for a defect.
-3. Domain verification, custom domain, DNS cutover, Enforce HTTPS.
+1. FTP details, local `./publish.sh deploy --check` and `--dry-run`, four `DEPLOY_` secrets in GitHub.
+2. Back up and empty the web folder, then `git push origin main`.
+3. Watch the job "Deploy to the web host". **It has never run against the real host**, so it is the most likely place for a defect. Then check the 404 page and the response headers.
 4. `ANTHROPIC_API_KEY` secret, then the first article with `auto_enrich: true`: first live API call.
 5. Pages CMS GitHub App, then the five checks in `docs/cms.md` against the hosted application.
 
-Never exercised (full list with reasons: `docs/acceptance-report.md`, section 7): workflows on GitHub, live API calls, hosted Pages CMS, DNS and HTTPS, `publish.cmd`, macOS, non-Chromium browsers. Known miss: LCP on list pages (item 10).
+Never exercised (full list with reasons: `docs/acceptance-report.md`, section 7): the upload to Misshosting, `.htaccess` on that host, the social job on GitHub, live API calls, hosted Pages CMS, `publish.cmd`, macOS, non-Chromium browsers. Known miss: LCP on list pages (item 10).
 
 Rules that must keep holding:
 
@@ -195,8 +198,8 @@ that overrides the master prompt where they differ:
 
 Verify every version, action commit, model identifier and DNS value against
 official sources at build time; the values in the handover were correct on
-2026-11-15 and may have moved. Do not push, and do not change GitHub, Pages or
-DNS settings, unless the author authorises it in the session.
+2026-11-15 and may have moved. Do not push, and do not change GitHub settings,
+the web host or DNS, unless the author authorises it in the session.
 ```
 
 ### Effort level
@@ -225,3 +228,4 @@ Times in Europe/Oslo.
 | 12:16 | Author's first Windows run reported. CRLF and launcher fixes. Bundle v2 |
 | 16:55 | Author chose to overwrite `bgronas/bengt.no`. Runbook and DNS document rewritten. Bundle v3 |
 | 2026-11-15 | Author confirmed `doctor` and `preview` on Windows. This brief. Bundle v4 |
+| 2026-11-15 later | Author pushed v4; Publish #1 failed at the Pages deployment. Author chose the web host: FTPS deploy job, `.htaccess`, `hosting.md`. Bundle v5 |

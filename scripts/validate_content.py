@@ -188,10 +188,11 @@ def check_site(policy: LoadedPolicy, site: Path, prune: bool) -> Report:
             "error",
             reason="default-language pages are duplicated under a language subdirectory",
         )
-    cname = site / "CNAME"
-    expected_host = urlparse(policy.p.site_origin).hostname or ""
-    if not cname.is_file() or cname.read_text(encoding="utf-8") != expected_host + "\n":
-        report.add(f"{site.name}/CNAME", "error", reason=f"CNAME must contain exactly {expected_host}")
+    htaccess = site / ".htaccess"
+    if not htaccess.is_file() or "ErrorDocument 404 /404.html" not in htaccess.read_text(encoding="utf-8"):
+        report.add(f"{site.name}/.htaccess", "error", reason="the web host needs .htaccess with the 404 rule")
+    if not (site / "404.html").is_file():
+        report.add(f"{site.name}/404.html", "error", reason="the 404 page is missing from the build")
 
     # 3. Secrets. Only the pattern name and file are reported, never the match.
     key = os.environ.get("ANTHROPIC_API_KEY", "").strip()

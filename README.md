@@ -1,6 +1,6 @@
 # bengt.no
 
-Source of the engineering publication at <https://bengt.no/>: Hugo Extended with the Blowfish theme, Markdown page bundles in Git, a Python automation layer, GitHub Actions for processing and deployment, and Pages CMS for browser and mobile editing. Git is the source of truth. There is no database and no application server.
+Source of the engineering publication at <https://bengt.no/>: Hugo Extended with the Blowfish theme, Markdown page bundles in Git, a Python automation layer, GitHub Actions for processing and deployment, and Pages CMS for browser and mobile editing. The built site is uploaded over FTPS to the web host that serves `bengt.no`. Git is the source of truth. There is no database and no application server.
 
 ## Setup (once per machine)
 
@@ -62,10 +62,11 @@ Social drafts: repository → Actions → the run → Artifacts → `social-draf
 | `./publish.sh check [--external-links] [--fix-features]` | Validation plus a production build | No |
 | `./publish.sh preview` | Local preview with drafts, bound to localhost | No |
 | `./publish.sh ship "<message>"` | Import, validate, commit, push | No |
+| `./publish.sh deploy --check` / `--dry-run` | Test the web host login; show what a deployment would change. Never uploads | No |
 | `./publish.sh doctor` | Tools, pins, configuration consistency | No |
 | `./publish.sh cards` / `cms-sync` / `test` | Title cards, regenerate `.pages.yml`, linters and tests | No |
 
-API commands need `ANTHROPIC_API_KEY` in the environment or in a local `.env` (ignored by Git). API usage is billed to the key's account, separately from any Claude subscription.
+API commands need `ANTHROPIC_API_KEY`, and the two `deploy` checks need the four `DEPLOY_` values, in the environment or in a local `.env` (ignored by Git; `publish.sh` passes it to the scripts). API usage is billed to the key's account, separately from any Claude subscription.
 
 ## Documentation
 
@@ -73,7 +74,7 @@ API commands need `ANTHROPIC_API_KEY` in the environment or in a local `.env` (i
 |---|---|
 | Shortest path from the delivered bundle to a live site | [docs/runbook.md](docs/runbook.md) |
 | Handover: decisions, order of work, known traps, prompts for continuing or rebuilding | [docs/handover.md](docs/handover.md) |
-| One-time GitHub, Pages and DNS activation | [docs/dns-and-pages.md](docs/dns-and-pages.md) |
+| One-time activation: web host details, GitHub secrets, first deployment | [docs/hosting.md](docs/hosting.md) |
 | Daily authoring, flags, translation, social drafts | [docs/editorial-workflow.md](docs/editorial-workflow.md) |
 | Browser and mobile editing with Pages CMS | [docs/cms.md](docs/cms.md) |
 | Ownership of inputs and outputs, state, idempotency, races | [docs/architecture.md](docs/architecture.md) |
@@ -90,8 +91,8 @@ API commands need `ANTHROPIC_API_KEY` in the environment or in a local `.env` (i
 | Run failed at "Final production validation" | [operations.md, "Failed enrichment"](docs/operations.md#failed-enrichment) |
 | Run failed at "Commit generated changes" | [operations.md, "Blocked writeback"](docs/operations.md#blocked-writeback) |
 | "site deployed; social drafts pending" | [operations.md, "Failed social generation"](docs/operations.md#failed-social-generation) |
-| Domain or certificate problems | [dns-and-pages.md, "Troubleshooting"](docs/dns-and-pages.md#troubleshooting) |
+| Upload, login or web host problems | [hosting.md, "Troubleshooting"](docs/hosting.md#troubleshooting) |
 
 ## Versions
 
-Hugo Extended 0.169.0, Blowfish v3.10.0, Python 3.12, uv 0.11.32. Exact pins and the update procedure: [docs/operations.md](docs/operations.md#updating-pinned-versions).
+Hugo Extended 0.169.0, Blowfish v3.11.0, Python 3.12, uv 0.11.32. Exact pins and the update procedure: [docs/operations.md](docs/operations.md#updating-pinned-versions).

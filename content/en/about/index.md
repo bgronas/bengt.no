@@ -26,4 +26,4 @@ The articles cover technology, sustainability, cloud native platforms, orchestra
 
 ## How the site is built
 
-The site is static. Articles are Markdown files in a Git repository, rendered with Hugo and the Blowfish theme and served by GitHub Pages. It uses no analytics, no cookies and no third-party comment system.
+The site is static. Articles are Markdown files in a Git repository, rendered with Hugo and the Blowfish theme and served as static files by a web host. It uses no analytics, no cookies and no third-party comment system.

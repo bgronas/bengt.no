@@ -1,6 +1,6 @@
 # One-time activation: GitHub and the web host
 
-> **Update 2026-12-01:** bengt.no moved to Gigahost on 2026-11-30. FTPS host `web1.gigahost.no` (its certificate names only that host; `ftp.bengt.no` would fail verification), port 21, user `bengt`, `DEPLOY_REMOTE_DIR=domains/bengt.no/public_html` (relative to the FTP home `/home/bengt`). The subdomain folders `slekt/` and `health/` inside it are in `deploy.protected_paths`. The Misshosting details below are history.
+> **Update 2026-12-01:** bengt.no moved to Gigahost on 2026-11-30. FTPS host `ftp.bengt.no` (Gigahost serves a Let's Encrypt certificate for it by SNI; the server name `web1.gigahost.no` also works), port 21, user `bengt`, `DEPLOY_REMOTE_DIR=domains/bengt.no/public_html` (relative to the FTP home `/home/bengt`). The subdomain folders `slekt/` and `health/` inside it are in `deploy.protected_paths`. The Misshosting details below are history.
 
 Author decision, 2026-11-15: `bengt.no` stays on the web host it is on today (Misshosting). GitHub Actions builds the site and uploads it there. GitHub Pages is not used. DNS is not changed.
 

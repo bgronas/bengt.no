@@ -9,6 +9,16 @@
       "generator": "cards-1",
       "input_hash": "sha256:7f0b75b3e7667c903f93be89656e8a91ba98ea8c5223a11d5673b4785edc090f",
       "output_sha256": "d30bd59fb240300736a43a5dd6ae0af3dec339ff8cf724f76015383b43079761"
+    },
+    "content/no/posts/2026-12-13-git-er-cms-claude-er-redaktor/feature.webp": {
+      "generator": "cards-1",
+      "input_hash": "sha256:ea879cf27a21415cde36ecf50370de45f371645a5a6cbaa62e5280cd690bcc13",
+      "output_sha256": "5b802bf7f7f3d75c9824da02055fc471601cc7ba58628a2a20160556dcb9742d"
+    },
+    "content/no/posts/2026-12-13-slektsforskning-med-ai/feature.webp": {
+      "generator": "cards-1",
+      "input_hash": "sha256:f9d5dba512dcc28e6046bac0a6bbdcefe546f74d06cb9867bb2bd04ee332bf45",
+      "output_sha256": "f89b60a0c02376f9979ade329c8b87ec975f53089f619e532b9a73fa1c12e14d"
     }
   },
   "version": 1

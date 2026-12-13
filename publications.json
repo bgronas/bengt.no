@@ -1,4 +1,23 @@
 {
-  "publications": {},
+  "publications": {
+    "en:site-pipeline-overview": {
+      "first_content_hash": "sha256:e6c77b4bc348e4f609abd98d1957ce9dd229b47a4ce187d322b73a6dcaa19946",
+      "first_published_at": "2026-12-13T13:43:13+01:00",
+      "first_published_commit": "5290756412bb7a1a74f52809c9bf80ac8f1f6295",
+      "last_content_hash": "sha256:e6c77b4bc348e4f609abd98d1957ce9dd229b47a4ce187d322b73a6dcaa19946",
+      "last_seen_commit": "5290756412bb7a1a74f52809c9bf80ac8f1f6295",
+      "permalink": "https://bengt.no/en/posts/how-this-site-is-published/",
+      "source_path": "content/en/posts/2026-11-13-how-this-site-is-published/index.md"
+    },
+    "no:site-pipeline-overview": {
+      "first_content_hash": "sha256:be0d26f0dc69d928c17834bb9f133446d95a1274740a674b3cd03e78a8beaf7b",
+      "first_published_at": "2026-12-13T13:43:13+01:00",
+      "first_published_commit": "5290756412bb7a1a74f52809c9bf80ac8f1f6295",
+      "last_content_hash": "sha256:be0d26f0dc69d928c17834bb9f133446d95a1274740a674b3cd03e78a8beaf7b",
+      "last_seen_commit": "5290756412bb7a1a74f52809c9bf80ac8f1f6295",
+      "permalink": "https://bengt.no/posts/slik-publiseres-dette-nettstedet/",
+      "source_path": "content/no/posts/2026-11-13-slik-publiseres-dette-nettstedet/index.md"
+    }
+  },
   "version": 1
 }

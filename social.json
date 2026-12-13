@@ -1,4 +1,13 @@
 {
-  "drafts": {},
+  "drafts": {
+    "en:site-pipeline-overview": {
+      "attempts": 1,
+      "last_error": "ANTHROPIC_API_KEY is not set. Export it locally or add it as an Actions secret; no file was changed.",
+      "status": "pending"
+    },
+    "no:site-pipeline-overview": {
+      "status": "pending"
+    }
+  },
   "version": 1
 }

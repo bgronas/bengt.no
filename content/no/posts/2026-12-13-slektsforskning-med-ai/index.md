@@ -54,7 +54,7 @@ Hvert faktum i databasen har en kildehenvisning med en etikett for hvor sikkert 
 
 Når AI-en leser en gravstein eller en side fra en folketelling, får resultatet aldri høyeste tillitsgrad. Først når jeg selv har sett originalen og sammenlignet, blir det bekreftet. Det koster tid, men det er den eneste måten å fange at «1891» egentlig var «1897».
 
-Det samme gjelder Digitalarkivet: den sperrer automatiske oppslag, og det er greit. Jeg leser oppføringen og limer inn teksten. AI-en gjør resten av jobben: kryssjekker navn, finner hull og foreslår hva neste kilde bør være.
+Det samme gjelder Digitalarkivet. Når AI-assistenten min har prøvd å hente sider derfra automatisk, har den blitt stoppet, og det er greit. Jeg leser oppføringen og limer inn teksten. AI-en gjør resten av jobben: kryssjekker navn, finner hull og foreslår hva neste kilde bør være.
 
 ## Levende personer
 

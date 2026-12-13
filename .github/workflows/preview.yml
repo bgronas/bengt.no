@@ -1,0 +1,75 @@
+name: Preview
+
+# Builds the site WITH drafts and future posts and uploads it to preview.bengt.no,
+# so an article can be read on a phone before it is published. Off until the
+# repository variable PREVIEW_ENABLED is "true" (docs/preview.md).
+# Never touches bengt.no itself: it uploads to PREVIEW_REMOTE_DIR only.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+env:
+  TZ: Europe/Oslo
+  PREVIEW_ORIGIN: https://preview.bengt.no/
+
+jobs:
+  preview:
+    name: Build and upload preview
+    # Same-repository pull requests only: a fork never receives the FTP secrets.
+    if: >-
+      ${{ vars.PREVIEW_ENABLED == 'true' &&
+          (github.event_name == 'workflow_dispatch' ||
+           github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment:
+      name: preview
+      url: https://preview.bengt.no/
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up tools
+        uses: ./.github/actions/setup
+
+      - name: Validate source (drafts may have gaps)
+        run: uv run --frozen python scripts/validate_content.py --allow-pending
+
+      - name: Build with drafts, marked noindex
+        env:
+          HUGO_ENVIRONMENT: preview
+          HUGO_PARAMS_ROBOTS: "noindex, nofollow"
+        run: |
+          set -euo pipefail
+          uv run --frozen hugo --gc --minify --buildDrafts --buildFuture --baseURL "$PREVIEW_ORIGIN"
+          printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
+          printf '\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> public/.htaccess
+
+      - name: Upload to preview.bengt.no
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+          DEPLOY_REMOTE_DIR: ${{ vars.PREVIEW_REMOTE_DIR }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_REMOTE_DIR" || { echo "::error::Set the repository variable PREVIEW_REMOTE_DIR"; exit 1; }
+          case "$DEPLOY_REMOTE_DIR" in
+            *preview.bengt.no*) ;;
+            *) echo "::error::PREVIEW_REMOTE_DIR must point at the preview.bengt.no folder"; exit 1 ;;
+          esac
+          uv run --frozen python scripts/deploy_site.py --site public --commit "$GITHUB_SHA" --summary "$GITHUB_STEP_SUMMARY"
+          echo "Preview: $PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"

@@ -196,14 +196,17 @@ def validate_meta(
         if not m.description_min_chars <= len(description) <= m.description_max_chars:
             issues.append(
                 Issue(
-                    "error" if published else "warning",
+                    "warning",
                     "description-length",
-                    f"`description` is {len(description)} characters; the policy is "
-                    f"{m.description_min_chars}-{m.description_max_chars}. Edit it, or clear it and set auto_enrich: true",
+                    f"`description` is {len(description)} characters; search engines show "
+                    f"{m.description_min_chars}-{m.description_max_chars} best. Not blocking",
                 )
             )
-    else:
+    elif pending:
         issues.append(Issue(gate, "description", "`description` is empty"))
+    else:
+        # Optional: the page falls back to `summary` (params.seo.metaDescriptionOrder).
+        issues.append(Issue("warning", "description", "`description` is empty; `summary` is used instead"))
 
     summary = meta.get("summary") or ""
     if not isinstance(summary, str):
@@ -276,7 +279,7 @@ def validate_meta(
     elif len(keywords) > t.keywords_max:
         issues.append(Issue("error", "keywords", f"{len(keywords)} keywords; at most {t.keywords_max} are allowed"))
     elif not keywords:
-        issues.append(Issue(gate, "keywords", "`keywords` is empty"))
+        issues.append(Issue(gate if pending else "warning", "keywords", "`keywords` is empty"))
 
     series = meta.get("series") or []
     order = meta.get("series_order")

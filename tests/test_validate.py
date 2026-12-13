@@ -41,11 +41,17 @@ def test_drafts_with_gaps_do_not_block(repo: Path) -> None:
     assert validate_content.main([]) == 0
 
 
-def test_summary_and_description_are_both_required_for_publication(repo: Path) -> None:
+def test_summary_is_required_but_description_and_keywords_are_optional(repo: Path) -> None:
     codes = {i.code for i in issues(repo, summary="") if i.severity == "error"}
     assert codes == {"summary"}
-    codes = {i.code for i in issues(repo, description="") if i.severity == "error"}
-    assert codes == {"description"}
+    assert not [i for i in issues(repo, description="", keywords=[]) if i.severity == "error"], (
+        "description falls back to summary; keywords are optional"
+    )
+    assert not [i for i in issues(repo, description="Too short.") if i.severity == "error"], (
+        "description length is advice, not a gate"
+    )
+    pending = {i.code for i in issues(repo, description="", auto_enrich=True) if i.severity == "error"}
+    assert "description" in pending, "with auto_enrich on, the enrichment must still fill it"
 
 
 def test_flags_must_be_booleans_and_dates_rfc3339(repo: Path) -> None:

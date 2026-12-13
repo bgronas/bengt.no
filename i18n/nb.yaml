@@ -1,5 +1,7 @@
 home:
-  intro_label: "Tekniske notater"
+  intro_label: "Artikler"
+  bio: "Til daglig jobber jeg med datasenter-infrastruktur og AI. Her skriver jeg om det, og om prosjektene jeg driver med på fritiden."
+  minutes: "{{ .Count }} min lesing"
   topics: "Emner"
   featured: "Utvalgte"
   recent: "Nyeste artikler"

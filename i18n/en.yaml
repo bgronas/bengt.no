@@ -1,5 +1,7 @@
 home:
-  intro_label: "Engineering notes"
+  intro_label: "Articles"
+  bio: "By day I work on datacentre infrastructure and AI. Here I write about that, and about the projects I run in my spare time."
+  minutes: "{{ .Count }} min read"
   topics: "Topics"
   featured: "Featured"
   recent: "Recent articles"

@@ -2,8 +2,8 @@
 # own config/_default/params.toml; see docs/design-system.md.
 
 colorScheme = "bengt"
-defaultAppearance = "dark"
-autoSwitchAppearance = false
+defaultAppearance = "light"
+autoSwitchAppearance = true
 
 enableSearch = true
 enableCodeCopy = true

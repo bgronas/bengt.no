@@ -2,7 +2,7 @@
 title: "Slik publiseres dette nettstedet"
 date: "2026-11-13T09:00:00+01:00"
 lastmod: "2026-11-13T09:00:00+01:00"
-draft: true
+draft: false
 slug: "slik-publiseres-dette-nettstedet"
 translationKey: "site-pipeline-overview"
 auto_enrich: false

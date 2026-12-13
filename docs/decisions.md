@@ -2,6 +2,16 @@
 
 Engineering notes. Each entry states the decision, the evidence class and the reason. Evidence classes: **VERIFIED** (run or read in the build session), **INFERENCE** (follows from verified facts), **ASSUMPTION** (not checked).
 
+## Author decisions (2026-12-13): publishing lift
+
+| Topic | Decision |
+|---|---|
+| Workflow | Bengt chose the full lift. The assistant writes articles as `draft: true` pull requests (rules in `AGENTS.md`); a merge after Bengt's explicit go-ahead publishes. Reason (VERIFIED): the pipeline deployed fine, but no article had been published in four weeks. |
+| Metadata gate | `summary`, 1–2 categories and one tag stay required. `description` (falls back to `summary`) and `keywords` became optional, and the 150–160 character range is a warning. Generated descriptions from `enrich` still must hit the range. |
+| Enrichment | The archetype sets `auto_enrich: false`; the assistant fills metadata. Inbox imports from Pages CMS keep `auto_enrich: true` by default. |
+| Preview | `preview.yml` uploads a drafts build to `preview.bengt.no`, off until `PREVIEW_ENABLED=true` (`docs/preview.md`). |
+| Design | Light by default, following the system setting. Home page: name, tagline, a short bio line, text links, articles as a dated list without title-card thumbnails, topics last. Supersedes the 2026-11-13 "minimal biography" row: the bio names the field of work, not an employer. |
+
 ## Author decisions (2026-11-13)
 
 | Topic | Decision |

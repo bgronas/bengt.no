@@ -14,12 +14,12 @@ contentDir = "content/no"
   ogLocale = "nb_NO"
   rtl = false
   dateFormat = "2. January 2006"
-  description = "Tekniske notater om plattformer, automasjon og drift."
+  description = "Artikler om teknologi, AI og automasjon, og om det jeg ellers holder på med."
   signature = "bengt.no"
 
 [params.author]
   name = "Bengt Grønås"
-  headline = "Tekniske notater om plattformer, automasjon og drift."
+  headline = "Artikler om teknologi, AI og automasjon, og om det jeg ellers holder på med."
   links = [
     { github = "https://github.com/bgronas" },
     { linkedin = "https://linkedin.com/in/bgronas" },

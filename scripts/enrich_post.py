@@ -140,6 +140,17 @@ def enrich_one(
             for i in content.validate_meta(policy, tax, {**meta, "draft": False})
             if i.severity == "error" and i.code != "translation-unreviewed"
         ]
+        # Generated descriptions keep the strict length; for authors it is only advice.
+        desc = str(meta.get("description") or "")
+        if not m.description_min_chars <= len(desc) <= m.description_max_chars:
+            problems.append(
+                content.Issue(
+                    "error",
+                    "description-length",
+                    f"`description` is {len(desc)} characters; the policy is "
+                    f"{m.description_min_chars}-{m.description_max_chars}",
+                )
+            )
         if not problems:
             if meta.get("summary") and meta.get("summary") == meta.get("description"):
                 problems = [content.Issue("error", "summary", "summary must differ from the description")]

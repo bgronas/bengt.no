@@ -27,6 +27,7 @@ usage() {
 Usage: ./publish.sh <command> [arguments]
 
 Daily
+  sync                                             pull the latest commits, theme and pinned tools (run first on a new day)
   new <slug> <no|en> [--key KEY] [--title TITLE]   create a draft article bundle and open it
   preview                                          local preview with drafts and live reload
   ship "<commit message>"                          import, validate, commit and push to main
@@ -106,6 +107,23 @@ cmd_setup() {
     err "this folder is not a Git repository; the theme submodule cannot be fetched"
   fi
   py scripts/doctor.py || die "setup finished, but doctor reported failures (see above)"
+}
+
+cmd_sync() {
+  need git "Install Git: https://git-scm.com/downloads"
+  need uv "Install uv: https://docs.astral.sh/uv/getting-started/installation/"
+  git rev-parse --git-dir >/dev/null 2>&1 || die "not a Git repository"
+  local branch
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  [[ "$branch" == "$EXPECTED_BRANCH" ]] || die "you are on '$branch'. sync updates '$EXPECTED_BRANCH': git switch $EXPECTED_BRANCH"
+  say "Pulling origin/$EXPECTED_BRANCH ..."
+  git pull --ff-only --quiet origin "$EXPECTED_BRANCH" || die "cannot fast-forward. Commit or stash your changes, then run sync again"
+  say "Updating the pinned Blowfish theme ..."
+  git submodule sync --quiet
+  git submodule update --init --recursive
+  say "Updating the pinned Python dependencies and Hugo ..."
+  uv sync --frozen --all-groups --quiet
+  say "In sync at $(git rev-parse --short HEAD): $(git log -1 --pretty=%s)"
 }
 
 cmd_new() {
@@ -294,6 +312,7 @@ main() {
   [[ $# -gt 0 ]] && shift
   case "$command" in
     setup) cmd_setup "$@" ;;
+    sync) cmd_sync "$@" ;;
     new) cmd_new "$@" ;;
     ready|draft)
       [[ $# -eq 1 ]] || die "usage: ./publish.sh $command <path/to/index.md>"

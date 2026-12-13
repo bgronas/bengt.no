@@ -1,0 +1,14 @@
+{{- /* One article in a home-page list: date, title, summary, reading time.
+       Text first; no title-card thumbnail, so the list reads like a contents page. */ -}}
+{{- $p := . -}}
+<article class="bn-post">
+  <time class="bn-post-date" datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date | time.Format (site.Params.dateFormat | default "2. January 2006") }}</time>
+  <div class="bn-post-body">
+    <h3 class="bn-post-title"><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ if $p.Draft }} <span class="bn-post-draft">{{ i18n "article.draft" | default "Draft" }}</span>{{ end }}</h3>
+    {{- with $p.Params.summary }}<p class="bn-post-summary">{{ . }}</p>{{ end }}
+    <p class="bn-post-meta">
+      {{- with $p.Params.categories }}{{ index . 0 }} · {{ end -}}
+      {{ i18n "home.minutes" (dict "Count" $p.ReadingTime) | default (printf "%d min" $p.ReadingTime) }}
+    </p>
+  </div>
+</article>

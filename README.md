@@ -14,9 +14,14 @@ cd bengt.no
 
 On Windows run the same commands in Git Bash, or use `publish.cmd` from cmd.exe or PowerShell (`publish new my-post-slug en`). It forwards to `publish.sh` through Git Bash. WSL2 works as on Linux. A native PowerShell port does not exist.
 
+## Writing with an assistant
+
+Ask Claude (or another assistant) for an article; it follows [AGENTS.md](AGENTS.md) and opens a pull request with a draft. Say publish, and it is merged and deployed. Optional phone preview: [docs/preview.md](docs/preview.md).
+
 ## The three daily commands
 
 ```bash
+./publish.sh sync                         # first on a new day
 ./publish.sh new "my-post-slug" en        # or: no
 ./publish.sh preview                      # http://localhost:1313/, drafts included
 ./publish.sh ship "Publish my post"       # import, validate, commit, push to main

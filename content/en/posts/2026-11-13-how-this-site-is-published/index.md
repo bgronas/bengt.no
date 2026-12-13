@@ -2,7 +2,7 @@
 title: "How this site is published"
 date: "2026-11-13T09:00:00+01:00"
 lastmod: "2026-11-13T09:00:00+01:00"
-draft: true
+draft: false
 slug: "how-this-site-is-published"
 translationKey: "site-pipeline-overview"
 auto_enrich: false

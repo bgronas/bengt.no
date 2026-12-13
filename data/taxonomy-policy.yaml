@@ -27,6 +27,10 @@ tags:
     - Kubernetes
     - AI
     - GitOps
+    - Git
+    - Genealogy
+    - Gramps
+    - Claude
 
   # Unambiguous variants only. Keys are compared case-insensitively.
   aliases:

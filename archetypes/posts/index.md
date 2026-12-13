@@ -5,7 +5,7 @@ lastmod: "{{ site.Params.new.date | default (.Date | time.Format "2006-01-02T15:
 draft: true
 slug: "{{ site.Params.new.slug | default (replaceRE `^\d{4}-\d{2}-\d{2}-` "" .File.ContentBaseName) }}"
 translationKey: "{{ site.Params.new.key | default (replaceRE `^\d{4}-\d{2}-\d{2}-` "" .File.ContentBaseName) }}"
-auto_enrich: true
+auto_enrich: false
 auto_translate: false
 summary: ""
 math: false

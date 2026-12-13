@@ -12,12 +12,12 @@ contentDir = "content/en"
   ogLocale = "en_GB"
   rtl = false
   dateFormat = "2 January 2006"
-  description = "Engineering notes on platforms, automation and operations."
+  description = "Articles on technology, AI and automation, and whatever else I am working on."
   signature = "bengt.no"
 
 [params.author]
   name = "Bengt Grønås"
-  headline = "Engineering notes on platforms, automation and operations."
+  headline = "Articles on technology, AI and automation, and whatever else I am working on."
   links = [
     { github = "https://github.com/bgronas" },
     { linkedin = "https://linkedin.com/in/bgronas" },
